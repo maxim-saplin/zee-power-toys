@@ -15,7 +15,10 @@ val aospKeyPass = providers.gradleProperty("aospKeyPass").orNull ?: aospStorePas
 
 android {
     namespace = "com.zeepowertoys.zee_power_toys"
-    compileSdk = flutter.compileSdkVersion
+    // Newest stable: API 37.1 (Android 17 QPR1). API 37 ships only as
+    // minor-versioned platforms, so the minor level is required.
+    compileSdk = 37
+    compileSdkMinor = 1
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -25,8 +28,8 @@ android {
 
     defaultConfig {
         applicationId = "com.zeepowertoys.zee_power_toys"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
