@@ -200,6 +200,25 @@ class _HudSlots extends ConsumerWidget {
     );
     final radarW = radarSlot.width;
     final radarH = radarSlot.height;
+    // Only the bottom-anchored preset shares the radar's corner from below.
+    final defaultRadarTop = saHeight * 0.28;
+    final defaultRadarRight = saWidth * 0.02;
+    final radarPos = batteryCfg.placement == BatteryPlacement.rightBottom
+        ? speedcamRadarPosition(
+            saW: saWidth,
+            saH: saHeight,
+            radarHeight: radarH,
+            defaultTop: defaultRadarTop,
+            defaultRight: defaultRadarRight,
+            batteryRect: batteryRect,
+            batteryBottomPad: saHeight * batteryCfg.vertFrac,
+            batteryContentHeight: batteryClusterContentHeight(
+              config: batteryCfg,
+              chargingStatsVisible: chargingStatsVisible,
+              mediaRowReserved: mediaCfg.showMedia,
+            ),
+          )
+        : (top: defaultRadarTop, right: defaultRadarRight);
 
     return Stack(
       children: <Widget>[
@@ -220,9 +239,10 @@ class _HudSlots extends ConsumerWidget {
         ),
 
         // SPEEDCAM RADAR — right mid; rectangular CRT (0080 shared composite).
+        // Moves out of the way of a tall battery cluster (0133).
         Positioned(
-          right: saWidth * 0.02,
-          top: saHeight * 0.28,
+          right: radarPos.right,
+          top: radarPos.top,
           width: radarW,
           height: radarH,
           child: SpeedcamRadarWidget(

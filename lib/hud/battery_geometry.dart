@@ -1,7 +1,12 @@
 import 'dart:ui' show Rect;
 
 import '../services/config_store.dart'
-    show BatteryPlacement, batteryPlacementAnchorsBottom;
+    show
+        BatteryConfig,
+        BatteryContentMode,
+        BatteryPlacement,
+        BatteryStyle,
+        batteryPlacementAnchorsBottom;
 
 // ---------------------------------------------------------------------------
 // Battery cluster geometry — pure functions for HudRoot placement.
@@ -130,6 +135,54 @@ Rect batteryClusterRect({
       : (saW * sidePadFrac - bias).clamp(0.0, saW);
   final left = isLeft ? pad : (saW - pad - w).clamp(0.0, saW);
   return Rect.fromLTWH(left, top, w, h);
+}
+
+/// Natural (unscaled) height of the cluster BatteryWidget paints, padding
+/// included. Mirrors its row sizes; the radar overlap test guards drift.
+/// An upper bound: FittedBox may scale the cluster down, never up.
+double batteryClusterContentHeight({
+  required BatteryConfig config,
+  required bool chargingStatsVisible,
+  required bool mediaRowReserved,
+}) {
+  final base = 20.0 * config.sizeScale;
+  var rows = mediaRowReserved ? 1.01 : 0.0; // label + gap + bar + spacing
+  if (config.showBattery) {
+    final icon = config.contentMode != BatteryContentMode.textOnly;
+    final pctBelow =
+        config.contentMode != BatteryContentMode.iconOnly &&
+        !(icon && config.style == BatteryStyle.pctInside);
+    if (chargingStatsVisible) rows += 1.0; // kW + spacing
+    if (icon) rows += 1.0;
+    if (pctBelow) rows += icon ? 0.67 : 0.55;
+    // Without an icon the temperature shares the % row.
+    if (config.showTemp && (icon || !pctBelow)) rows += 0.63;
+  }
+  return rows == 0 ? 0 : base * (rows + 0.6);
+}
+
+/// Places the speedcam radar so it never covers a bottom-right battery
+/// cluster: at [defaultTop] when clear, else moved up just enough, else (no
+/// room above) moved left of the battery slot.
+({double top, double right}) speedcamRadarPosition({
+  required double saW,
+  required double saH,
+  required double radarHeight,
+  required double defaultTop,
+  required double defaultRight,
+  required Rect batteryRect,
+  required double batteryBottomPad,
+  required double batteryContentHeight,
+}) {
+  if (batteryContentHeight <= 0) {
+    return (top: defaultTop, right: defaultRight);
+  }
+  final gap = saH * 0.02;
+  final contentTop = saH - batteryBottomPad - batteryContentHeight;
+  final clearTop = contentTop - gap - radarHeight;
+  if (clearTop >= defaultTop) return (top: defaultTop, right: defaultRight);
+  if (clearTop >= 0) return (top: clearTop, right: defaultRight);
+  return (top: defaultTop, right: saW - batteryRect.left + gap);
 }
 
 /// Outline stroke for the pack painter (squarish corners from 0056; stroke

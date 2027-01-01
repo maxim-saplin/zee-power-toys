@@ -27,6 +27,13 @@ related: [0064]
    clear the HUD radar — it kept rendering the last relayed snapshot
    (0.20 km cam) across `zee_run` restarts.
 
+## Fixed: battery cluster under the radar
+
+With `rightBottom` placement the radar now moves up to clear the battery
+cluster, or left when there is no room above
+(`speedcamRadarPosition`). The `right` / `rightTop` presets are unchanged.
+The two items below are still open.
+
 ## Direction (not decided)
 
 - Overlap: either z-order the blinker above the radar (a turn signal is

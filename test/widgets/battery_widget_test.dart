@@ -530,6 +530,54 @@ void main() {
       expect(colors, contains(const Color(0xFFEEEEEE)));
     });
 
+    testWidgets('% text and pack fill colour follow charge level',
+        (tester) async {
+      const green = Color(0xFF4ADE80);
+      const yellow = Color(0xFFFFC107);
+      const red = Color(0xFFFF4444);
+      final signals = FakeCarSignals();
+      await tester.binding.setSurfaceSize(const Size(200, 200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(wrapWithProviders(
+        const SizedBox(width: 200, height: 200, child: BatteryWidget()),
+        signals: signals,
+        scaffold: true,
+        localizations: false,
+      ));
+
+      const cases = <int, Color>{41: green, 40: yellow, 20: yellow, 19: red};
+      for (final MapEntry(key: pct, value: color) in cases.entries) {
+        signals.emitBattery(levelPct: pct.toDouble(), tempC: 20.0);
+        await tester.pumpAndSettle();
+        final text = tester.widget<Text>(
+          find.byKey(const ValueKey('battery-pct-text')),
+        );
+        expect(text.data, '$pct%');
+        expect(text.style?.color, color, reason: '$pct%');
+      }
+    });
+
+    testWidgets('--% placeholder stays neutral', (tester) async {
+      final signals = FakeCarSignals();
+      await tester.binding.setSurfaceSize(const Size(200, 200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(wrapWithProviders(
+        const SizedBox(width: 200, height: 200, child: BatteryWidget()),
+        signals: signals,
+        scaffold: true,
+        localizations: false,
+      ));
+      signals.emitCharge(charging: true, kw: 7.4);
+      await tester.pump();
+
+      expect(
+        tester.widget<Text>(find.text('--%')).style?.color,
+        const Color(0xFFEEEEEE),
+      );
+    });
+
     testWidgets('filled style still paints icon', (tester) async {
       final signals = FakeCarSignals();
       await tester.binding.setSurfaceSize(const Size(200, 200));

@@ -21,10 +21,11 @@ import 'battery_geometry.dart';
 ///   filled    — 5 segment bars inside the pack ("Battery with bars")
 ///   pctInside — continuous fill with % text inside the pack (0062 dual-color)
 ///
-/// Low-battery colour ramp (mirrors Steam Deck UX):
-///   ≥ 30 %  → [_kFillGreen]   (emissive green)
-///   15–29 % → [_kFillAmber]   (amber warning)
-///   < 15 %  → [_kFillRed]     (red critical)
+/// Charge-level colour ramp, for the pack fill and the standalone % text
+/// (the inside-pack % keeps its black/white dual colour, 0062):
+///   > 40 %  → [_kFillGreen]   (emissive green)
+///   20–40 % → [_kFillAmber]   (amber warning)
+///   < 20 %  → [_kFillRed]     (red critical)
 ///
 /// Charging panel: when [chargingProvider] is true AND
 /// [BatteryConfig.showChargingStats], a kW row stacks **above** the %
@@ -172,9 +173,9 @@ class _BatteryWidgetState extends ConsumerState<BatteryWidget> {
 
     // Fill colour based on charge level.
     final Color fillColor;
-    if (pct == null || pct >= 30) {
+    if (pct == null || pct > 40) {
       fillColor = _kFillGreen;
-    } else if (pct >= 15) {
+    } else if (pct >= 20) {
       fillColor = _kFillAmber;
     } else {
       fillColor = _kFillRed;
@@ -208,7 +209,7 @@ class _BatteryWidgetState extends ConsumerState<BatteryWidget> {
     final pctText = Text(
       key: const ValueKey('battery-pct-text'),
       pct != null ? '$pct%' : '--%',
-      style: labelStyle,
+      style: pct != null ? labelStyle.copyWith(color: fillColor) : labelStyle,
     );
     final tempText = Text(
       tempC != null ? '${tempC.toStringAsFixed(0)}°C' : '--°C',

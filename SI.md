@@ -48,3 +48,6 @@ with all `action=ok` and no mid-slice emu death (PDM 2026-09-23). Keepalive tip
 Root: `_pushSpeedcamSystemOverlay` re-ran presence after danger resolved;
 `approach` defaulted `headingDeg=0`. Fixed same session (tip e6ec100+). Removed
 from open inbox.
+
+## 2027-01-02 01:12 — T1 run rewrites generated l10n -
+Ran `zee_run.py up` on the Mac → it regenerated `lib/l10n/app_localizations.dart` and left the tree dirty. Likely cause: local Flutter is newer than the 3.47.8 CI pin. Improve: use the pinned Flutter locally, or warn in `zee_run.py`.
